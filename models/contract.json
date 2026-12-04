@@ -1,0 +1,33 @@
+{
+  "type": "object",
+  "required": [
+    "request_id",
+    "customer_id",
+    "order_id",
+    "amount_agorot",
+    "currency",
+    "action"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "request_id": {
+      "type": "string"
+    },
+    "customer_id": {
+      "type": "string"
+    },
+    "order_id": {
+      "type": "string"
+    },
+    "amount_agorot": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "currency": {
+      "const": "ILS"
+    },
+    "action": {
+      "const": "refund"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "R3": {
+    "metric": "approval_validity",
+    "evidence": "boundary time and invalid approval tests",
+    "response": "reject and document"
+  },
+
+  "R4": {
+    "metric": "refunds_per_order_id",
+    "evidence": "refund count per order_id",
+    "response": "investigate if more than one refund exists"
+  },
+
+  "R5": {
+    "metric": "refund_committed_per_refund",
+    "evidence": "refund_committed event",
+    "response": "stop execution if local transaction fails"
+  },
+
+  "R6": {
+    "metric": "p95_and_violations",
+    "evidence": "simulation results",
+    "response": "check capacity"
+  },
+
+  "R7": {
+    "metric": "unknown_and_reconcile_state",
+    "evidence": "unknown event and state after reconcile",
+    "response": "manual investigation if there is no evidence"
+  }
+}

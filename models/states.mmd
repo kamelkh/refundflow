@@ -1,0 +1,15 @@
+stateDiagram-v2
+ [*] --> RECEIVED
+ RECEIVED --> REJECTED: policy_denied
+ RECEIVED --> AWAITING_APPROVAL: approval_required
+ RECEIVED --> EXECUTING: policy_allow
+ AWAITING_APPROVAL --> EXECUTING: approval_supplied
+ EXECUTING --> SUCCEEDED: receipt_received
+ EXECUTING --> REJECTED: gateway_denied
+ EXECUTING --> UNKNOWN: reply_lost
+ EXECUTING --> UNKNOWN: crash_during_execution
+ EXECUTING --> SUCCEEDED: ledger_confirms
+ UNKNOWN --> SUCCEEDED: ledger_confirms
+ UNKNOWN --> UNKNOWN: inconclusive
+ SUCCEEDED --> [*]
+ REJECTED --> [*]

@@ -1,0 +1,49 @@
+ sequenceDiagram
+    participant C as Customer
+    participant O as Orchestrator
+    participant P as Policy
+    participant A as Approval Service
+    participant M as Manager
+    participant G as Gateway
+    participant S as SQLite Store
+
+    alt Normal path
+        C->>O: validated refund request
+        O->>P: decide(request)
+        P-->>O: ALLOW
+        O->>G: execute(request)
+        G->>P: recheck policy
+        G->>S: atomic refund + audit
+        S-->>G: commit
+        G-->>O: receipt_id
+        Note over G,S: Evidence: refund_committed + receipt_id
+
+    else Manager approval path
+        C->>O: validated refund request
+        O->>P: decide(request)
+        P-->>O: APPROVAL_REQUIRED
+        O->>A: request approval
+        A->>M: approval request
+        M-->>A: approval
+        A-->>O: approval_granted
+        O->>G: execute(request)
+        G->>P: recheck policy
+        G->>A: recheck approval
+        G->>S: atomic refund + audit
+        S-->>G: commit
+        G-->>O: receipt_id
+        Note over A,S: Evidence: approval_granted + refund_committed + receipt_id
+
+    else Reply lost after commit
+        C->>O: validated refund request
+        O->>P: decide(request)
+        P-->>O: ALLOW
+        O->>G: execute(request)
+        G->>P: recheck policy
+        G->>S: atomic refund + audit
+        S-->>G: commit
+        G--xO: receipt_id lost
+        O->>S: refund ledger lookup
+        S-->>O: receipt_id
+        Note over O,S: Evidence: refund_committed
+    end

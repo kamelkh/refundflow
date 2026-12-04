@@ -1,0 +1,88 @@
+{
+  "R1": {
+    "requirement": "full refund only, in ILS, original amount, customer matches the order",
+    "model": [
+      "contract.json: currency, action, amount_agorot",
+      "system-definition.json: hehzer_male_bilvad, matbea_chayav_lihyot_ILS, schum_chayav_lehatim_lehazmana, customer_chayav_lehatim_lehazmana",
+      "failure-matrix.md: קלט חסר / שדה נוסף / סכום שגוי",
+      "failure-matrix.md: לקוח לא תואם / הזמנה ישנה"
+    ],
+    "code": ["domain.py: validate", "policy.py: decide"],
+    "tests": ["test_invalid", "test_policy"],
+    "evidence": "ValueError for bad input, DENY for wrong customer or amount"
+  },
+
+  "R2": {
+    "requirement": "delivered up to 30 days ago, up to 500 NIS automatic, above 500 NIS manager approval",
+    "model": [
+      "system-definition.json: auto_limit_agorot, hazmana_nimsra_ad_30_yamim, ad_500_shekel_mutar_automatit, meal_500_shekel_nidrash_ishur_manager_takif",
+      "states.mmd: RECEIVED --> REJECTED, RECEIVED --> AWAITING_APPROVAL, RECEIVED --> EXECUTING",
+      "sequences.mmd: Manager approval path",
+      "failure-matrix.md: לקוח לא תואם / הזמנה ישנה"
+    ],
+    "code": ["policy.py: LIMIT, decide", "workflow.py: run", "gateway.py: execute"],
+    "tests": ["test_policy", "test_day_30", "test_high_expiry_and_binding"],
+    "evidence": "ALLOW for 500 NIS and day 30, DENY for 45 days, APPROVAL_REQUIRED for 850 NIS"
+  },
+
+  "R3": {
+    "requirement": "approval valid for 180 seconds, bound to the exact request",
+    "model": [
+      "system-definition.json: approval_ttl_seconds, ishur_takif_le_180_shniyot, ishur_chayav_lehatim_labakasha_hameduyeket, be_zman_shave_le_expires_at_ishur_lo_takif",
+      "sequences.mmd: recheck approval",
+      "failure-matrix.md: אישור פג או לא תואם",
+      "monitoring.json: R3"
+    ],
+    "code": ["policy.py: TTL, approval_valid, grant", "domain.py: action_hash", "gateway.py: execute"],
+    "tests": ["test_high_expiry_and_binding", "test_approval_valid"],
+    "evidence": "approval from time 100 accepted at 279, refused at 280"
+  },
+
+  "R4": {
+    "requirement": "one refund per order, same request returns the same result",
+    "model": [
+      "system-definition.json: hehzer_ehad_bilvad_lekol_hazmana, oto_request_id_ve_oto_tochen_machzir_ota_totzaa, shinui_tochen_tachat_request_id_kayam_nidche",
+      "information.mmd: ORDER ||--o| REFUND",
+      "failure-matrix.md: אותה בקשה שוב",
+      "failure-matrix.md: request_id חדש לאותה הזמנה",
+      "monitoring.json: R4"
+    ],
+    "code": ["store.py: SCHEMA, lookup, receipt", "domain.py: action_hash", "gateway.py: execute", "workflow.py: run"],
+    "tests": ["test_low_duplicate", "test_hash"],
+    "evidence": "same request twice gives one refund, new request_id for the same order is REJECTED"
+  },
+
+  "R5": {
+    "requirement": "only the Gateway writes the refund, refund and audit in one transaction",
+    "model": [
+      "system-definition.json: execution_authority, rak_gateway_rashai_lichtov_refund, refund_ve_audit_nishmarim_be_ota_transaction",
+      "components.mmd: atomic refund and audit",
+      "responsibility.json: refund_execution, refund_record",
+      "events.json: refund_committed",
+      "monitoring.json: R5"
+    ],
+    "code": ["gateway.py: execute"],
+    "tests": ["test_unknown"],
+    "evidence": "one refund row and one refund_committed event"
+  },
+
+  "R6": {
+    "requirement": "P95 up to 10 seconds, without bypassing approval",
+    "model": [
+      "system-definition.json: p95_target_seconds, p95_ad_10_shniyot, asur_laakof_ishur_kedei_laamod_be_yaad_hazman",
+      "failure-matrix.md: עומס על מאשר אנושי",
+      "monitoring.json: R6"
+    ],
+    "code": ["simulate.py: simulate"],
+    "tests": ["test_simulation"],
+    "evidence": "simulation-results.md: P95 9, 53, 9, 3"
+  },
+
+  "R7": {
+    "requirement": "unknown outcome goes to reconciliation, no blind retry",
+    "model": ["states.mmd: EXECUTING --> UNKNOWN, UNKNOWN --> SUCCEEDED", "failure-matrix.md: תשובה אבדה אחרי commit", "monitoring.json: R7"],
+    "code": ["gateway.py: UnknownOutcome", "workflow.py: run, reconcile"],
+    "tests": ["test_unknown", "test_unknown_no_retry"],
+    "evidence": "after a lost reply the state is UNKNOWN, reconcile returns SUCCEEDED"
+  }
+}

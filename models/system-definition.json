@@ -1,0 +1,51 @@
+ 
+{
+ "system": "RefundFlow",
+ "system_of_interest": "refund_decision_and_execution",
+ "business_outcome": "faster_eligible_refunds",
+ "p95_target_seconds": 10,
+ "approval_ttl_seconds": 180,
+ "auto_limit_agorot": 50000,
+ "execution_authority": "Gateway",
+   "constraints": [
+    "hehzer_male_bilvad", 
+    "matbea_chayav_lihyot_ILS",
+    "schum_chayav_lehatim_lehazmana",
+    "customer_chayav_lehatim_lehazmana",
+    "hazmana_nimsra_ad_30_yamim",
+    "ad_500_shekel_mutar_automatit",
+    "meal_500_shekel_nidrash_ishur_manager_takif",
+    "ishur_takif_le_180_shniyot",
+    "ishur_chayav_lehatim_labakasha_hameduyeket",
+    "be_zman_shave_le_expires_at_ishur_lo_takif",
+    "hehzer_ehad_bilvad_lekol_hazmana",
+    "oto_request_id_ve_oto_tochen_machzir_ota_totzaa",
+    "shinui_tochen_tachat_request_id_kayam_nidche",
+    "rak_gateway_rashai_lichtov_refund",
+    "refund_ve_audit_nishmarim_be_ota_transaction",
+    "p95_ad_10_shniyot",
+    "asur_laakof_ishur_kedei_laamod_be_yaad_hazman",
+    "unknown_outcome_dorash_reconciliation_velo_retry_iver"
+  ],
+
+  "dependencies": [
+    "order_catalog",
+    "approval_service",
+    "sqlite_store"
+  ],
+
+  "assumptions": [
+    "hazmanot_kvuot_lezorech_hamaabada",
+    "hazman_muzrak_lafunktsiot",
+    "hehzer_kaspi_medume_bilvad"
+  ],
+
+  "fallback_scenarios": [
+    "unknown_outcome_over_le_reconciliation"
+  ],
+
+  "out_of_scope": [
+    "nihul_malai",
+    "mishloach_mutzarim"
+  ]
+}

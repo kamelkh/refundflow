@@ -1,0 +1,31 @@
+{
+  "refund_eligibility": {
+    "decision_owner": "Policy",
+    "state_owner": "Orchestrator",
+    "enforcement_point": "Gateway"
+  },
+
+  "manager_approval": {
+    "decision_owner": "Approval Service",
+    "state_owner": "Approval Service",
+    "enforcement_point": "Gateway"
+  },
+
+  "refund_execution": {
+    "decision_owner": "Gateway",
+    "state_owner": "Gateway",
+    "enforcement_point": "Gateway"
+  },
+
+  "request_state": {
+    "decision_owner": "Orchestrator",
+    "state_owner": "Orchestrator",
+    "enforcement_point": "Orchestrator"
+  },
+
+  "refund_record": {
+    "decision_owner": "Gateway",
+    "state_owner": "Gateway",
+    "enforcement_point": "Gateway"
+  }
+}

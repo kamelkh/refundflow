@@ -1,0 +1,48 @@
+erDiagram
+
+    ORDER {
+        string order_id PK
+    }
+
+    REQUEST {
+        string request_id PK
+        string action_hash
+    }
+
+    APPROVAL {
+        string approval_id PK
+        string action_hash
+    }
+
+    REFUND {
+        string request_id PK
+        string order_id
+        string receipt_id
+    }
+
+    EVENT {
+        string request_id
+        string event_type
+        int event_time
+    }
+
+    ORDER ||--o{ REQUEST : "has"
+    ORDER ||--o| REFUND : "has"
+
+    REQUEST ||--o{ APPROVAL : "has"
+    REQUEST ||--o| REFUND : "has"
+    REQUEST ||--o{ EVENT : "creates"
+
+    %% Source of Authority
+    %% ORDER -> Order Catalog
+    %% REQUEST -> Orchestrator
+    %% APPROVAL -> Approval Service
+    %% REFUND -> Gateway
+    %% EVENT -> Component that created the event
+
+
+    %% Ownership
+    %% requests  -> Orchestrator
+    %% approvals -> Approval Service
+    %% refunds   -> Gateway
+    %% events    -> Component that created the event

@@ -1,0 +1,64 @@
+{
+  "implemented_fields": [
+    "request_id",
+    "event_type",
+    "event_time"
+  ],
+
+  "future_fields": [
+    "event_id",
+    "producer",
+    "correlation_id",
+    "schema_version"
+  ],
+
+  "received": {
+    "producer": "Orchestrator",
+    "meaning": "request received",
+    "kind": "process state"
+  },
+
+  "awaiting_approval": {
+    "producer": "Orchestrator",
+    "meaning": "request waiting for approval",
+    "kind": "process state"
+  },
+
+  "approval_granted": {
+    "producer": "Approval Service",
+    "meaning": "approval granted",
+    "kind": "approval fact"
+  },
+
+  "executing": {
+    "producer": "Orchestrator",
+    "meaning": "refund execution started",
+    "kind": "process state"
+  },
+
+  "rejected": {
+    "producer": "Orchestrator",
+    "meaning": "request rejected",
+    "kind": "process state"
+  },
+
+  "unknown": {
+    "producer": "Orchestrator",
+    "meaning": "refund result is unknown",
+    "kind": "process state"
+  },
+
+  "succeeded": {
+    "producer": "Orchestrator",
+    "meaning": "refund process succeeded",
+    "kind": "process state"
+  },
+
+  "refund_committed": {
+    "producer": "Gateway",
+    "meaning": "simulated refund durably recorded",
+    "kind": "proof of simulated financial commitment",
+    "correlation_field": "request_id",
+    "time_field": "event_time"
+  }
+}

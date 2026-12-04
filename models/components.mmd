@@ -1,0 +1,68 @@
+flowchart LR
+ O[Orchestrator] -->|context| P[Mock AI]
+ P -->|proposal| V[Validator]
+ V -->|validated request| O
+ O -->|decision request| D[Policy]
+ D -->|decision result| O
+ O -->|approval request| A[Approval Service]
+ A -->|approval result| O
+ O -->|action request| G[Gateway]
+ G -->|policy recheck| D
+ D -->|policy result| G
+ G -->|approval recheck| A
+ A -->|approval result| G
+ G -->|atomic refund and audit| S[(SQLite Store)]
+ S -->|commit result| G
+ G -->|execution result| O
+ A -->|approval record| S
+ O -->|refund ledger lookup| S
+ S -->|refund ledger result| O
+
+ %% Orchestrator - workflow.py
+ %% input: refund request, decision result, approval result, execution result
+ %% output: decision request, approval request, action request
+ %% holds: request state
+ %% possible failure: reply lost or crash during execution
+ %% simulated financial change: not allowed
+
+ %% Mock AI - domain.py
+ %% input: context
+ %% output: proposal
+ %% holds: nothing
+ %% possible failure: wrong proposal
+ %% simulated financial change: not allowed
+
+ %% Validator - domain.py
+ %% input: proposal
+ %% output: validated request or ValueError
+ %% holds: nothing
+ %% possible failure: missing field, extra field, wrong amount
+ %% simulated financial change: not allowed
+
+ %% Policy - policy.py
+ %% input: validated request and order data
+ %% output: ALLOW, APPROVAL_REQUIRED or DENY
+ %% holds: the rules and LIMIT
+ %% possible failure: policy not available
+ %% simulated financial change: not allowed
+
+ %% Approval Service - policy.py
+ %% input: approval from the manager
+ %% output: approval record, approval result
+ %% holds: approvals
+ %% possible failure: expired or mismatched approval, overloaded approver
+ %% simulated financial change: not allowed
+
+ %% Gateway - gateway.py
+ %% input: action request with approval_id
+ %% output: receipt_id, Denied or UnknownOutcome
+ %% holds: refund record
+ %% possible failure: reply lost after commit
+ %% simulated financial change: allowed, only here
+
+ %% SQLite Store - store.py
+ %% input: records from the components
+ %% output: stored records
+ %% holds: requests, approvals, refunds, events
+ %% possible failure: storage not available
+ %% simulated financial change: not allowed

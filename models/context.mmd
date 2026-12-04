@@ -1,0 +1,27 @@
+ flowchart LR
+ C[Customer] -->|refund request| O[Orchestrator]
+ M[Manager] -->|approval| A[Approval Service]
+ subgraph System[RefundFlow]
+ O -->|context| P[Mock AI]
+ P -->|proposal| V[Validator]
+ V -->|validated request| O
+ O -->|decision request| D[Policy]
+ O -->|action request| G[Gateway]
+ G -->|atomic refund and audit| S[(SQLite Store)]
+ A -->|approval record| S
+
+ D -->|decision result| O
+ O -->|approval request| A
+ A -->|approval result| O
+ G -->|policy recheck| D
+ D -->|policy result| G
+ G -->|approval recheck| A
+ A -->|approval result| G
+ S -->|commit result| G
+ G -->|execution result| O
+ O -->|refund ledger lookup| S
+ S -->|refund ledger result| O
+ 
+ end
+ O -->|order lookup| K[Order Catalog]
+ K -->|order data| O
